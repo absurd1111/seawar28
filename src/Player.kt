@@ -8,8 +8,10 @@ class Player(val name: String) {
     private var _shots: Int = 0
     private var _hits: Int = 0
 
-    val shots: Int get() = _shots
-    val hits: Int get() = _hits
+    val shots: Int
+        get() = _shots
+    val hits: Int
+        get() = _hits
 
     fun accuracy(): Double =
         if (_shots == 0) 0.0 else _hits * 100.0 / _shots
@@ -42,10 +44,8 @@ class Player(val name: String) {
         for (i in 0 until size) {
             val r = if (horizontal) startRow else startRow + i
             val c = if (horizontal) startCol + i else startCol
-
             if (!isInside(r, c)) return false
             if (_field[r][c] != CellState.EMPTY) return false
-
             for (dr in -1..1) {
                 for (dc in -1..1) {
                     if (dr == 0 && dc == 0) continue
@@ -68,24 +68,11 @@ class Player(val name: String) {
         }
         return false
     }
-
-    fun countShips(): Int {
-        var count = 0
-        for (r in 0..9) {
-            for (c in 0..9) {
-                if (_field[r][c] == CellState.SHIP) {
-                    // Считаем клетку началом корабля, если слева и сверху нет палуб
-                    val noShipLeft = (c == 0 || _field[r][c - 1] != CellState.SHIP)
-                    val noShipTop = (r == 0 || _field[r - 1][c] != CellState.SHIP)
-                    if (noShipLeft && noShipTop) {
-                        count++
-                    }
-                }
-            }
-        }
-        return count
+    fun canShootAt(row: Int, col: Int): Boolean {
+        if (!isInside(row, col)) return false
+        val state = _field[row][col]
+        return state != CellState.HIT && state != CellState.MISS
     }
-
 
     fun placeShip(startRow: Int, startCol: Int, size: Int, horizontal: Boolean): Boolean {
         if (!canPlaceShip(startRow, startCol, size, horizontal)) {
