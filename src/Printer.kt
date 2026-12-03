@@ -1,16 +1,31 @@
-fun printBothFields(player: Player, enemy: Player) {
-    println("=== Поле игрока ${player.name} ===      === Поле игрока ${enemy.name} ===")
-    print("   ")
-    for (c in 0..9) print("$c ")
-    print("     ")
-    print("   ")
+fun printField(player: Player, hideShips: Boolean) {
+    print("  ")
     for (c in 0..9) print("$c ")
     println()
     for (r in 0..9) {
-        print("$r  ")
+        print("$r ")
+        for (c in 0..9) {
+            val state = player.field()[r][c]
+            val shown = if (hideShips && state == CellState.SHIP) CellState.EMPTY else state
+            print("${shown.toChar()} ")
+        }
+        println()
+    }
+}
+
+fun printBothFields(player: Player, enemy: Player) {
+    println("=== Поле игрока ${player.name} ===      === Поле игрока ${enemy.name} ===")
+    print("  ")
+    for (c in 0..9) print("$c ")
+    print("      ")
+    print("  ")
+    for (c in 0..9) print("$c ")
+    println()
+    for (r in 0..9) {
+        print("$r ")
         for (c in 0..9) print("${player.field()[r][c].toChar()} ")
-        print("     ")
-        print("$r  ")
+        print("      ")
+        print("$r ")
         for (c in 0..9) {
             val state = enemy.field()[r][c]
             val shown = if (state == CellState.SHIP) CellState.EMPTY else state
@@ -21,10 +36,10 @@ fun printBothFields(player: Player, enemy: Player) {
 }
 
 fun printRules() {
-    println("=====================================")
-    println("       МОРСКОЙ БОЙ — ПРАВИЛА")
-    println("=====================================")
-    println("Поле 10x10. Координаты: сначала строка (0-9), потом столбец (0-9).")
+    println("=============================================")
+    println("           МОРСКОЙ БОЙ - ПРАВИЛА")
+    println("=============================================")
+    println("Поле 10х10. Координаты: сначала строка (0-9), потом столбец (0-9).")
     println()
     println("Корабли, которые нужно расставить:")
     println("  1 корабль  x 4 палубы")
@@ -40,17 +55,13 @@ fun printRules() {
     println()
     println("Как вводить корабль:")
     println("  1. Введите координату НАЧАЛЬНОЙ палубы: row col")
-    println("     Например: 3 4 — строка 3, столбец 4.")
+    println("     Например: 3 4 - строка 3, столбец 4.")
     println("  2. Введите тип корабля: 1, 2, 3 или 4 (число палуб).")
     println("  3. Введите направление:")
-    println("     h — горизонтально вправо (→)")
-    println("     v — вертикально вниз (↓)")
-    println()
-    println("Пример: корабль из 3 палуб, начало (2, 5), горизонтально.")
-    println("  Ввод: 2 5, затем 3, затем h.")
-    println("  Займёт клетки: (2,5), (2,6), (2,7).")
+    println("     h - горизонтально вправо (→)")
+    println("     v - вертикально вниз (↓)")
     println()
     println("После каждого корабля поле перерисовывается.")
-    println("=====================================")
+    println("=============================================")
     println()
 }

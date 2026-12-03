@@ -1,3 +1,7 @@
+fun isGameOver(player: Player, enemy: Player): Boolean {
+    return !player.hasShips() || !enemy.hasShips()
+}
+
 fun main() {
     val player = Player("Вы")
     val enemy = Player("Компьютер")
@@ -7,28 +11,23 @@ fun main() {
     println("=== РАССТАНОВКА ВАШИХ КОРАБЛЕЙ ===")
     placePlayerShips(player)
 
-    println("\n=== КОМПЬЮТЕР РАССТАВЛЯЕТ КОРАБЛИ ===")
+    println()
+    println("=== КОМПЬЮТЕР РАССТАВЛЯЕТ КОРАБЛИ ===")
     placeEnemyShips(enemy)
 
-    println("\n=== ИГРА НАЧАЛАСЬ ===")
-    var playerTurn = true
-    var totalMoves = 0
+    println()
+    println("=== ИГРА НАЧАЛАСЬ ===")
 
-    while (player.hasShips() && enemy.hasShips()) {
+    val ai = EnemyAI(player)
+    var playerTurn = true
+
+    while (!isGameOver(player, enemy)) {
         printBothFields(player, enemy)
-        println("\nВаши корабли: ${player.countShips()} | Корабли врага: ${enemy.countShips()}") // Выводим остаток
         println()
 
         if (playerTurn) {
-            print("Ваш ход. Введите координаты выстрела (row col) или 'quit': ")
+            println("Ваш ход. Введите координаты выстрела (row col):")
             val input = readln().trim().split(" ")
-
-            // ДЗ п.4: Выход из игры
-            if (input[0].equals("quit", ignoreCase = true)) {
-                println("Вы вышли из игры.")
-                return
-            }
-
             if (input.size != 2) {
                 println("Ошибка: нужно два числа через пробел.")
                 continue
@@ -40,17 +39,6 @@ fun main() {
                 continue
             }
 
-            if (!enemy.isInside(r, c)) {
-                println("Выстрел за границей поля! Попробуйте снова.")
-                continue
-            }
-            val cell = enemy.field()[r][c]
-            if (cell == CellState.HIT || cell == CellState.MISS) {
-                println("Сюда уже стреляли! Попробуйте снова.")
-                continue
-            }
-
-            totalMoves++
             val hit = enemy.shoot(r, c)
             if (hit) {
                 println("Попадание!")
@@ -60,15 +48,10 @@ fun main() {
             }
         } else {
             println("Ход компьютера...")
-            var r: Int
-            var c: Int
-            do {
-                r = Random.nextInt(0, 10)
-                c = Random.nextInt(0, 10)
-            } while (player.field()[r][c] == CellState.HIT || player.field()[r][c] == CellState.MISS)
-
-            totalMoves++
+            val (r, c) = ai.chooseShot()
             val hit = player.shoot(r, c)
+            ai.onShotResult(r, c, hit)
+
             if (hit) {
                 println("Компьютер попал в ($r, $c)!")
             } else {
@@ -78,8 +61,6 @@ fun main() {
         }
         println()
     }
-
-    println("Игра длилась $totalMoves ходов.")
 
     if (enemy.hasShips()) {
         println("Победил компьютер!")
